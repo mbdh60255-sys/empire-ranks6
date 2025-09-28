@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مركز Al-Huda - إدارة الطلاب</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+body{font-family:'Amiri',serif;margin:0;padding:0;background:#1e1e2f;color:#f0f0f0;display:flex;justify-content:center;}
+main{width:80%;max-width:900px;margin:20px auto;}
+header{text-align:center;background:#2c2c44;padding:10px;font-size:1.5em;border-radius:10px;}
+nav{background:#3a3a5a;display:flex;justify-content:space-around;padding:10px;border-radius:10px;margin:10px 0;flex-wrap:wrap;}
+nav button{background:#56567a;color:#f0f0f0;border:none;padding:8px 15px;margin:5px;border-radius:5px;cursor:pointer;}
+nav button:hover{background:#6c6c9c;}
+.form-section{background:#2c2c44;padding:15px;border-radius:10px;margin-bottom:20px;}
+input, select{width:100%;padding:4px;margin:3px 0;border-radius:5px;border:1px solid #444;background:#2c2c44;color:#f0f0f0;}
+button.action-btn{padding:5px 8px;margin:2px;border:none;border-radius:5px;cursor:pointer;}
+button.action-btn:hover{opacity:0.8;}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:0.9em;}
+th,td{border:1px solid #444;padding:5px;text-align:center;}
+th{position:sticky;top:0;background:#2c2c44;cursor:pointer;}
+.discount-btn{display:flex;flex-direction:column;align-items:center;}
+.counter{font-size:0.75em;color:#ccc;}
+.hidden{display:none;}
+#searchInput{margin-bottom:8px;padding:4px;width:100%;border-radius:5px;border:1px solid #444;background:#2c2c44;color:#f0f0f0;}
+</style>
+</head>
+<body>
+<main>
+<header>مركز Al-Huda - إدارة الطلاب</header>
+
+<nav>
+<button id="btnStudents">إدارة الطلاب</button>
+<button id="btnCharts">الإحصائيات</button>
+<button id="btnExport">تصدير البيانات</button>
+</nav>
+
+<section id="studentsSection" class="form-section">
+<h2>إدارة الطلاب</h2>
+
+<input type="text" id="searchInput" placeholder="بحث بالاسم...">
+<input type="hidden" id="editIndex">
+<input type="text" id="studentName" placeholder="اسم الطالب">
+<input type="text" id="courseName" placeholder="اسم المقرر">
+<div style="display:flex;gap:10px;">
+<input type="text" id="courseFrom" placeholder="من">
+<input type="text" id="courseTo" placeholder="إلى">
+</div>
+<select id="courseType">
+<option>غير محدد</option>
+<option>تمهيدي</option>
+<option>المستوى الأول</option>
+<option>المستوى الثاني</option>
+<option>المستوى الثالث</option>
+<option>المهرة</option>
+<option>المدرسة</option>
+</select>
+<input type="number" id="originalGrade" placeholder="الدرجة الأصلية">
+<input type="text" id="finalGrade" placeholder="الدرجة النهائية" readonly>
+
+<h4>الخصومات المئوية</h4>
+<div id="percentDiscounts" style="display:flex;gap:5px;">
+<button class="action-btn discount-btn" data-type="percent" data-value="5">تنبيه <span class="counter">0</span></button>
+<button class="action-btn discount-btn" data-type="percent" data-value="10">فتح <span class="counter">0</span></button>
+<button class="action-btn discount-btn" data-type="percent" data-value="10">شكل <span class="counter">0</span></button>
+<button class="action-btn discount-btn" data-type="percent" data-value="2.5">تجويد <span class="counter">0</span></button>
+</div>
+
+<h4>الخصومات الثابتة</h4>
+<div id="fixedDiscounts" style="display:flex;gap:5px;">
+<button class="action-btn discount-btn" data-type="fixed" data-value="0.5">تنبيه <span class="counter">0</span></button>
+<button class="action-btn discount-btn" data-type="fixed" data-value="1">فتح <span class="counter">0</span></button>
+<button class="action-btn discount-btn" data-type="fixed" data-value="1">شكل <span class="counter">0</span></button>
+<button class="action-btn discount-btn" data-type="fixed" data-value="0.25">تجويد <span class="counter">0</span></button>
+</div>
+
+<button id="saveStudent">حفظ الطالب</button>
+
+<h2>جدول الطلاب</h2>
+<table id="studentsTable">
+<thead>
+<tr>
+<th>الاسم</th>
+<th>المقرر</th>
+<th>من</th>
+<th>إلى</th>
+<th>نوع المقرر</th>
+<th>الدرجة الأصلية</th>
+<th>تنبيه</th>
+<th>فتح</th>
+<th>شكل</th>
+<th>تجويد</th>
+<th>الدرجة النهائية</th>
+<th>الحالة</th>
+<th>إجراءات</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</section>
+
+<section id="chartsSection" class="form-section hidden">
+<h2>الإحصائيات</h2>
+<canvas id="levelChart" width="400" height="200"></canvas>
+<canvas id="passFailChart" width="400" height="200"></canvas>
+<canvas id="avgGradeChart" width="400" height="200"></canvas>
+</section>
+
+</main>
+
+<script>
+let students=JSON.parse(localStorage.getItem('students'))||[];
+let discounts={percent:[],fixed:[]};
+const studentsTable=document.querySelector('#studentsTable tbody');
+const percentBtns=document.querySelectorAll('#percentDiscounts .discount-btn');
+const fixedBtns=document.querySelectorAll('#fixedDiscounts .discount-btn');
+const originalGradeInput=document.getElementById('originalGrade');
+const finalGradeInput=document.getElementById('finalGrade');
+const searchInput=document.getElementById('searchInput');
+
+function updateFinalGrade(){
+    let grade=parseFloat(originalGradeInput.value)||0;
+    let total=0;
+    discounts.percent.forEach(v=>total+=v);
+    discounts.fixed.forEach(v=>total+=v);
+    finalGradeInput.value=(grade-total).toFixed(2);
+}
+
+function resetCounters(btns){btns.forEach(b=>b.querySelector('.counter').innerText=0);}
+
+percentBtns.forEach(btn=>{
+    btn.addEventListener('click',()=>{
+        discounts.percent.push(parseFloat(btn.dataset.value));
+        btn.querySelector('.counter').innerText=parseInt(btn.querySelector('.counter').innerText)+1;
+        fixedBtns.forEach(b=>b.style.display='none');
+        updateFinalGrade();
+    });
+});
+
+fixedBtns.forEach(btn=>{
+    btn.addEventListener('click',()=>{
+        discounts.fixed.push(parseFloat(btn.dataset.value));
+        btn.querySelector('.counter').innerText=parseInt(btn.querySelector('.counter').innerText)+1;
+        percentBtns.forEach(b=>b.style.display='none');
+        updateFinalGrade();
+    });
+});
+
+document.getElementById('saveStudent').addEventListener('click',()=>{
+    const name=document.getElementById('studentName').value;
+    if(!name)return alert('الرجاء إدخال الاسم!');
+    const student={
+        name,
+        course:document.getElementById('courseName').value,
+        from:document.getElementById('courseFrom').value,
+        to:document.getElementById('courseTo').value,
+        type:document.getElementById('courseType').value,
+        originalGrade:parseFloat(originalGradeInput.value)||0,
+        discounts:{percent:discounts.percent.length,fixed:discounts.fixed.length},
+        finalGrade:parseFloat(finalGradeInput.value)||0,
+        status:'ناجح'
+    };
+    const editIndex=document.getElementById('editIndex').value;
+    if(editIndex) students[editIndex]=student;
+    else students.push(student);
+    discounts={percent:[],fixed:[]};
+    resetCounters(percentBtns); resetCounters(fixedBtns);
+    percentBtns.forEach(b=>b.style.display='flex');
+    fixedBtns.forEach(b=>b.style.display='flex');
+    localStorage.setItem('students',JSON.stringify(students));
+    loadStudents();
+});
+
+function loadStudents(){
+    studentsTable.innerHTML='';
+    let filter=searchInput.value.toLowerCase();
+    students.forEach((s,i)=>{
+        if(!s.name.toLowerCase().includes(filter)) return;
+        const tr=document.createElement('tr');
+        tr.style.backgroundColor=s.status==='ناجح'?'#2d572c':s.status==='فاشل'?'#7a2c2c':''#444;
+        tr.innerHTML=`
+        <td>${s.name}</td>
+        <td>${s.course}</td>
+        <td>${s.from}</td>
+        <td>${s.to}</td>
+        <td>${s.type}</td>
+        <td>${s.originalGrade}</td>
+        <td>${s.discounts.percent}</td>
+        <td>${s.discounts.fixed}</td>
+        <td>0</td>
+        <td>0</td>
+        <td>${s.finalGrade}</td>
+        <td>
+            <button class="setStatus" data-status="ناجح">ناجح</button>
+            <button class="setStatus" data-status="فاشل">فاشل</button>
+        </td>
+        <td>
+            <button class="editBtn">تعديل</button>
+            <button class="deleteBtn">حذف</button>
+        </td>`;
+        studentsTable.appendChild(tr);
+
+        tr.querySelectorAll('.setStatus').forEach(btn=>{
+            btn.addEventListener('click',()=>{
+                s.status=btn.dataset.status;
+                loadStudents();
+            });
+        });
+        tr.querySelector('.deleteBtn').addEventListener('click',()=>{if(confirm('هل تريد الحذف؟')){students.splice(i,1);localStorage.setItem('students',JSON.stringify(students));loadStudents();}});
+        tr.querySelector('.editBtn').addEventListener('click',()=>{
+            document.getElementById('studentName').value=s.name;
+            document.getElementById('courseName').value=s.course;
+            document.getElementById('courseFrom').value=s.from;
+            document.getElementById('courseTo').value=s.to;
+            document.getElementById('courseType').value=s.type;
+            originalGradeInput.value=s.originalGrade;
+            finalGradeInput.value=s.finalGrade;
+            document.getElementById('editIndex').value=i;
+        });
+    });
+}
+searchInput.addEventListener('input',loadStudents);
+
+document.getElementById('btnCharts').addEventListener('click',()=>{
+    document.getElementById('studentsSection').classList.add('hidden');
+    document.getElementById('chartsSection').classList.remove('hidden');
+    drawCharts();
+});
+document.getElementById('btnStudents').addEventListener('click',()=>{
+    document.getElementById('studentsSection').classList.remove('hidden');
+    document.getElementById('chartsSection').classList.add('hidden');
+});
+
+function drawCharts(){
+    const levels={}, passFail={ناجح:0, فاشل:0}, avgGrades={};
+    students.forEach(s=>{
+        levels[s.type]=(levels[s.type]||0)+1;
+        passFail[s.status]++;
+        avgGrades[s.type]=avgGrades[s.type]? (avgGrades[s.type]+s.finalGrade)/2 : s.finalGrade;
+    });
+    new Chart(document.getElementById('levelChart'),{type:'bar',data:{labels:Object.keys(levels),datasets:[{label:'عدد الطلاب',data:Object.values(levels),backgroundColor:'#6c6c9c'}]}});
+    new Chart(document.getElementById('passFailChart'),{type:'doughnut',data:{labels:Object.keys(passFail),datasets:[{label:'الحالة',data:Object.values(passFail),backgroundColor:['#2d572c','#7a2c2c']}]}}); 
+    new Chart(document.getElementById('avgGradeChart'),{type:'line',data:{labels:Object.keys(avgGrades),datasets:[{label:'متوسط الدرجات',data:Object.values(avgGrades),borderColor:'#f0f0f0',backgroundColor:'#56567a',fill:true}]}}); 
+}
+
+// تصدير بيانات
+document.getElementById('btnExport').addEventListener('click',()=>{
+    const levelsAvailable=[...new Set(students.map(s=>s.type))];
+    let choices=prompt("اختر المستويات للفصل (مثال: تمهيدي,المستوى الأول):\nمتوفرة: "+levelsAvailable.join(','),levelsAvailable.join(','));
+    if(!choices) return;
+    const selectedLevels=choices.split(',').map(s=>s.trim());
+    const filtered=students.filter(s=>selectedLevels.includes(s.type));
+    if(filtered.length===0){alert("لا يوجد طلاب في المستويات المختارة"); return;}
+    if(confirm("تصدير كصورة؟ اضغط OK للصورة, Cancel PDF")) {
+        html2canvas(studentsTable,{backgroundColor:'#000'}).then(canvas=>{
+            const link=document.createElement('a');
+            link.download='students.png';
+            link.href=canvas.toDataURL();
+            link.click();
+        });
+    } else {
+        const { jsPDF } = window.jspdf;
+        const doc=new jsPDF();
+        doc.setTextColor(255,255,255);
+        doc.setFillColor(0,0,0);
+        doc.rect(5,5,200,280,'F');
+        filtered.forEach((s,i)=>{doc.text(`${i+1}. ${s.name} - ${s.course} - ${s.finalGrade}`,10,20+i*10);});
+        doc.save('students.pdf');
+    }
+});
+
+loadStudents();
+</script>
+</body>
+                                                                                                                  </html>
